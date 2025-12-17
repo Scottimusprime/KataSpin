@@ -1,0 +1,2034 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Katana's Spin to Win</title>
+  <style>
+    :root{
+      --bg1:#ffe9f6;
+      --bg2:#f4ecff;
+      --pink:#ff5fb4;
+      --pink2:#ff8ed1;
+      --lav:#b892ff;
+      --mint:#79ffd6;
+      --ink:#2a1b2a;
+      --glass: rgba(255,255,255,.42);
+      --glass2: rgba(255,255,255,.22);
+      --stroke: rgba(255,255,255,.55);
+      --shadow: 0 20px 60px rgba(40, 10, 40, .18);
+      --shadow2: 0 12px 30px rgba(40, 10, 40, .14);
+      --radius: 22px;
+      --radius2: 16px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --btn: linear-gradient(135deg, #ff5fb4 0%, #ffa1da 48%, #b892ff 100%);
+      --btn2: linear-gradient(135deg, #ffffff 0%, rgba(255,255,255,.55) 100%);
+      --glow: 0 0 18px rgba(255,95,180,.55), 0 0 40px rgba(184,146,255,.35);
+    }
+
+    *{ box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color: var(--ink);
+      overflow-x:hidden;
+      background:
+        radial-gradient(1200px 600px at 15% 10%, rgba(255,95,180,.35), transparent 60%),
+        radial-gradient(900px 520px at 85% 15%, rgba(184,146,255,.28), transparent 60%),
+        radial-gradient(900px 620px at 60% 95%, rgba(121,255,214,.22), transparent 60%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      background-attachment: fixed;
+    }
+
+    /* Optional user background image overlay */
+    #bgImg{
+      position:fixed; inset:0;
+      z-index:-2;
+      background-position:center;
+      background-size:cover;
+      background-repeat:no-repeat;
+      filter: saturate(1.05) contrast(1.02);
+      opacity:.18;
+      pointer-events:none;
+    }
+
+    /* Sparkle canvas overlay */
+    #fx{
+      position:fixed; inset:0;
+      z-index:50;
+      pointer-events:none;
+    }
+
+    .wrap{
+      min-height:100%;
+      padding: calc(14px + var(--safe-top)) calc(14px + var(--safe-right)) calc(18px + var(--safe-bottom)) calc(14px + var(--safe-left));
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      max-width: 680px;
+      margin:0 auto;
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:0;
+    }
+    .logo{
+      width:44px;height:44px;border-radius:14px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.95), rgba(255,255,255,.35)),
+                  conic-gradient(from 120deg, #ff5fb4, #b892ff, #79ffd6, #ff8ed1, #ff5fb4);
+      box-shadow: var(--shadow2);
+      border:1px solid rgba(255,255,255,.6);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo:after{
+      content:"";
+      position:absolute; inset:-40%;
+      background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.55), transparent 60%);
+      transform: rotate(18deg);
+    }
+    .title{
+      display:flex;
+      flex-direction:column;
+      min-width:0;
+      line-height:1.1;
+    }
+    .title .h1{
+      font-weight:900;
+      font-size: 15.5px;
+      letter-spacing:.2px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .title .sub{
+      font-size:12.5px;
+      opacity:.8;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .topBtns{
+      display:flex; gap:8px; align-items:center;
+    }
+
+    .pillBtn{
+      border:none;
+      background: rgba(255,255,255,.52);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 10px 12px;
+      font-weight: 800;
+      font-size: 12.5px;
+      display:flex; align-items:center; gap:8px;
+      box-shadow: var(--shadow2);
+      border:1px solid rgba(255,255,255,.55);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      cursor:pointer;
+      user-select:none;
+      touch-action: manipulation;
+      transition: transform .12s ease, filter .12s ease;
+    }
+    .pillBtn:active{ transform: scale(.98); filter: brightness(.98); }
+    .pillBtn .dot{
+      width:9px;height:9px;border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, #fff, #ff5fb4);
+      box-shadow: 0 0 12px rgba(255,95,180,.65);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.60), rgba(255,255,255,.28));
+      border:1px solid rgba(255,255,255,.62);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .cardPad{ padding: 14px; }
+
+    .hud{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:10px;
+    }
+    .stat{
+      border-radius: 18px;
+      padding: 12px 12px;
+      background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.22));
+      border:1px solid rgba(255,255,255,.6);
+      box-shadow: var(--shadow2);
+      min-width:0;
+    }
+    .stat .k{ font-size: 11.5px; opacity:.75; font-weight:900; letter-spacing:.2px; }
+    .stat .v{
+      margin-top:4px;
+      font-size: 18px;
+      font-weight: 1000;
+      letter-spacing:.2px;
+      display:flex; align-items:baseline; gap:6px;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .stat .v small{ font-size:12px; opacity:.75; font-weight:900; }
+
+    .actionRow{
+      margin-top: 10px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .smallBtn{
+      border:none;
+      border-radius: 14px;
+      padding: 11px 12px;
+      background: rgba(255,255,255,.55);
+      border:1px solid rgba(255,255,255,.6);
+      box-shadow: var(--shadow2);
+      font-weight: 900;
+      cursor:pointer;
+      touch-action: manipulation;
+      transition: transform .12s ease;
+    }
+    .smallBtn:active{ transform: scale(.98); }
+    .smallBtn.primary{
+      background: var(--btn);
+      color:white;
+      border: 1px solid rgba(255,255,255,.55);
+      text-shadow: 0 2px 10px rgba(0,0,0,.15);
+      box-shadow: 0 14px 28px rgba(255,95,180,.20), 0 12px 30px rgba(184,146,255,.18);
+    }
+    .smallBtn.ghost{
+      background: rgba(255,255,255,.35);
+    }
+    .smallBtn[disabled]{
+      opacity:.55;
+      cursor:not-allowed;
+      transform:none !important;
+    }
+
+    .wheelArea{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:12px;
+      padding: 10px 12px 16px;
+    }
+
+    .wheelWrap{
+      width: min(92vw, 420px);
+      aspect-ratio: 1 / 1;
+      position:relative;
+      display:grid;
+      place-items:center;
+      margin: 8px auto 2px;
+    }
+
+    .pointer{
+      position:absolute;
+      top: -6px;
+      left:50%;
+      transform: translateX(-50%);
+      width: 0; height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-bottom: 22px solid rgba(255,255,255,.92);
+      filter: drop-shadow(0 8px 10px rgba(40,10,40,.22));
+      z-index: 5;
+    }
+    .pointer:after{
+      content:"";
+      position:absolute;
+      left:-9px; top:6px;
+      width: 0; height: 0;
+      border-left: 9px solid transparent;
+      border-right: 9px solid transparent;
+      border-bottom: 14px solid rgba(255,95,180,.9);
+      filter: drop-shadow(0 0 12px rgba(255,95,180,.6));
+    }
+
+    canvas#wheel{
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      box-shadow:
+        0 18px 55px rgba(60, 8, 60, .22),
+        0 0 0 10px rgba(255,255,255,.35),
+        0 0 0 1px rgba(255,255,255,.65) inset;
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.55), rgba(255,255,255,.10));
+    }
+
+    .centerGlass{
+      position:absolute;
+      width: 48%;
+      aspect-ratio:1/1;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.22));
+      border:1px solid rgba(255,255,255,.65);
+      box-shadow: var(--shadow2);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display:grid;
+      place-items:center;
+      z-index: 6;
+      pointer-events:none;
+    }
+
+    .spinBtn{
+      position:absolute;
+      width: 38%;
+      aspect-ratio: 1 / 1;
+      border-radius: 999px;
+      border:none;
+      cursor:pointer;
+      z-index: 7;
+      display:grid;
+      place-items:center;
+      touch-action: manipulation;
+      user-select:none;
+      background: transparent;
+      pointer-events:auto;
+      filter: drop-shadow(0 12px 20px rgba(255,95,180,.22)) drop-shadow(0 10px 24px rgba(184,146,255,.18));
+      transition: transform .12s ease, filter .12s ease;
+    }
+    .spinBtn:active{ transform: scale(.985); filter: drop-shadow(0 10px 16px rgba(255,95,180,.20)) drop-shadow(0 8px 18px rgba(184,146,255,.16)); }
+    .spinBtn[disabled]{
+      opacity:.65;
+      cursor:not-allowed;
+      transform:none !important;
+      filter: grayscale(.25) saturate(.7);
+    }
+
+    .heart{
+      width: 100%;
+      height: 100%;
+      display:block;
+      animation: heartbeat 1.9s ease-in-out infinite;
+      filter: drop-shadow(0 0 18px rgba(255,95,180,.62));
+    }
+    .spinBtn[disabled] .heart{ animation:none; filter: drop-shadow(0 0 10px rgba(255,95,180,.35)); }
+
+    @keyframes heartbeat{
+      0%, 100%{ transform: scale(1); }
+      50%{ transform: scale(1.03); }
+    }
+
+    .spinLabel{
+      position:absolute;
+      width: 62%;
+      text-align:center;
+      font-weight: 1000;
+      color:white;
+      letter-spacing:.6px;
+      text-shadow: 0 4px 16px rgba(0,0,0,.25);
+      font-size: 15px;
+      pointer-events:none;
+      z-index: 9;
+      transform: translateY(2%);
+    }
+    .spinHint{
+      margin-top: 6px;
+      font-size: 12px;
+      opacity:.8;
+      text-align:center;
+      padding: 0 8px;
+    }
+
+    .notice{
+      margin-top: 6px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.55);
+      border:1px solid rgba(255,255,255,.65);
+      box-shadow: var(--shadow2);
+      font-weight: 900;
+      font-size: 12.5px;
+      max-width: 100%;
+    }
+    .badge strong{ font-weight:1000; }
+    .badge .spark{
+      width: 10px; height:10px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff, #79ffd6);
+      box-shadow: 0 0 12px rgba(121,255,214,.7);
+      flex: 0 0 auto;
+    }
+    .badge .pink{
+      background: radial-gradient(circle at 35% 35%, #fff, #ff5fb4);
+      box-shadow: 0 0 12px rgba(255,95,180,.7);
+    }
+
+    /* Modal */
+    .modal{
+      position:fixed; inset:0;
+      z-index: 100;
+      display:none;
+      align-items:flex-end;
+      justify-content:center;
+      padding: calc(10px + var(--safe-top)) calc(10px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(10px + var(--safe-left));
+      background: rgba(20, 10, 20, .35);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .modal.show{ display:flex; }
+    .sheet{
+      width: min(720px, 100%);
+      border-radius: 26px;
+      background: linear-gradient(180deg, rgba(255,255,255,.82), rgba(255,255,255,.45));
+      border:1px solid rgba(255,255,255,.7);
+      box-shadow: 0 26px 70px rgba(20, 6, 20, .35);
+      overflow:hidden;
+      max-height: 82vh;
+      display:flex;
+      flex-direction:column;
+      transform: translateY(8px);
+      animation: rise .18s ease-out both;
+    }
+    @keyframes rise{
+      from{ transform: translateY(22px); opacity:0; }
+      to{ transform: translateY(8px); opacity:1; }
+    }
+    .sheetHead{
+      padding: 14px 14px 10px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255,255,255,.65);
+    }
+    .sheetHead h2{
+      margin:0;
+      font-size: 15px;
+      font-weight: 1000;
+      letter-spacing:.2px;
+    }
+    .xBtn{
+      border:none;
+      background: rgba(255,255,255,.60);
+      border:1px solid rgba(255,255,255,.70);
+      width: 38px; height: 38px;
+      border-radius: 14px;
+      box-shadow: var(--shadow2);
+      cursor:pointer;
+      font-weight: 1000;
+    }
+    .sheetBody{
+      padding: 14px;
+      overflow:auto;
+    }
+
+    .row{
+      display:flex; gap:10px; align-items:center;
+      flex-wrap:wrap;
+    }
+    .field{
+      flex:1 1 180px;
+      min-width: 160px;
+      display:flex; flex-direction:column; gap:6px;
+      margin-bottom: 12px;
+    }
+    label{
+      font-size: 12px;
+      font-weight: 900;
+      opacity:.78;
+    }
+    input[type="text"], input[type="number"], input[type="password"]{
+      width:100%;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.70);
+      background: rgba(255,255,255,.60);
+      padding: 12px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      outline:none;
+      box-shadow: var(--shadow2);
+    }
+    input[type="file"]{
+      width:100%;
+    }
+
+    .shopList{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .shopItem{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding: 12px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.20));
+      border:1px solid rgba(255,255,255,.65);
+      box-shadow: var(--shadow2);
+    }
+    .shopItem .left{
+      display:flex; flex-direction:column; gap:3px;
+      min-width:0;
+    }
+    .shopItem .name{
+      font-weight: 1000;
+      font-size: 14.5px;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .shopItem .cost{
+      font-size: 12px;
+      opacity:.82;
+      font-weight: 900;
+    }
+    .shopItem .right{
+      display:flex; align-items:center; gap:8px;
+      flex: 0 0 auto;
+    }
+
+    .tagRare{
+      font-size: 11px;
+      font-weight: 1000;
+      padding: 7px 10px;
+      border-radius: 999px;
+      color: white;
+      background: linear-gradient(135deg, #ff5fb4, #b892ff);
+      text-shadow: 0 2px 10px rgba(0,0,0,.2);
+      box-shadow: 0 10px 20px rgba(255,95,180,.18);
+      border: 1px solid rgba(255,255,255,.45);
+    }
+
+    .divider{
+      height:1px;
+      background: rgba(255,255,255,.65);
+      margin: 10px 0;
+    }
+
+    .claimCard{
+      border-radius: 22px;
+      padding: 14px;
+      background: linear-gradient(180deg, rgba(255,255,255,.62), rgba(255,255,255,.26));
+      border:1px solid rgba(255,255,255,.7);
+      box-shadow: var(--shadow2);
+    }
+    .claimTitle{
+      font-weight: 1000;
+      font-size: 16px;
+      margin: 0 0 8px;
+      letter-spacing:.2px;
+      display:flex; align-items:center; gap:8px;
+    }
+    .seal{
+      width: 28px; height: 28px;
+      border-radius: 10px;
+      background: conic-gradient(from 120deg, #ff5fb4, #b892ff, #79ffd6, #ff8ed1, #ff5fb4);
+      box-shadow: 0 0 0 2px rgba(255,255,255,.65), 0 12px 20px rgba(40,10,40,.14);
+    }
+    .claimGrid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+    }
+    .kv{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:baseline;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.55);
+      border:1px solid rgba(255,255,255,.65);
+      box-shadow: var(--shadow2);
+    }
+    .kv .k{ font-size: 12px; font-weight: 1000; opacity:.75; }
+    .kv .v{
+      font-size: 13px;
+      font-weight: 1000;
+      text-align:right;
+      word-break: break-word;
+    }
+    .footNote{
+      margin-top: 10px;
+      font-size: 12px;
+      opacity:.85;
+      line-height: 1.35;
+      font-weight: 800;
+      text-align:center;
+    }
+
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom: calc(18px + var(--safe-bottom));
+      transform: translateX(-50%);
+      z-index: 200;
+      display:none;
+      max-width: min(560px, calc(100% - 24px));
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.72);
+      border:1px solid rgba(255,255,255,.8);
+      box-shadow: 0 22px 60px rgba(40,10,40,.25);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-weight: 900;
+      font-size: 13px;
+      text-align:center;
+    }
+    .toast.show{ display:block; animation: pop .16s ease-out both; }
+    @keyframes pop{
+      from{ transform: translateX(-50%) translateY(10px); opacity:0; }
+      to{ transform: translateX(-50%) translateY(0); opacity:1; }
+    }
+
+    .hintSmall{
+      font-size: 12px;
+      opacity:.78;
+      font-weight: 850;
+      line-height:1.35;
+    }
+
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      letter-spacing:.2px;
+    }
+
+    .hiddenTap{
+      position:absolute;
+      right:8px;
+      top:8px;
+      width:44px;
+      height:44px;
+      border-radius:16px;
+      opacity:0;
+      pointer-events:auto;
+    }
+
+    @media (min-width: 720px){
+      .grid{ grid-template-columns: 1fr; }
+      .title .h1{ font-size: 16.5px; }
+      .wheelWrap{ width: 420px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="bgImg" aria-hidden="true"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <div class="wrap">
+    <header class="card cardPad" style="padding:12px 12px;">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div class="title">
+          <div class="h1">Katana's Spin to Win</div>
+          <div class="sub">Points only • cute vibes • screenshot claims</div>
+        </div>
+      </div>
+
+      <div class="topBtns">
+        <button class="pillBtn" id="btnShop" type="button" aria-label="Open prize shop">
+          <span class="dot" aria-hidden="true"></span>
+          Shop
+        </button>
+        <button class="pillBtn" id="btnStats" type="button" aria-label="Open stats">
+          <span class="dot" aria-hidden="true" style="background:radial-gradient(circle at 35% 35%, #fff, #b892ff); box-shadow:0 0 12px rgba(184,146,255,.7)"></span>
+          Stats
+        </button>
+      </div>
+
+      <!-- Hidden admin trigger (no visible hints). -->
+      <button class="hiddenTap" id="adminHotspot" type="button" aria-label=" "></button>
+    </header>
+
+    <section class="card cardPad">
+      <div class="hud">
+        <div class="stat">
+          <div class="k">POINTS</div>
+          <div class="v"><span id="points">0</span><small>pts</small></div>
+        </div>
+        <div class="stat">
+          <div class="k">SPINS TODAY</div>
+          <div class="v"><span id="spinsToday">0</span><small>used</small></div>
+        </div>
+        <div class="stat">
+          <div class="k">STREAK</div>
+          <div class="v"><span id="streak">0</span><small>days</small></div>
+        </div>
+      </div>
+
+      <div class="actionRow">
+        <button class="smallBtn primary" id="btnDailyRefill" type="button">Daily Refill</button>
+        <button class="smallBtn ghost" id="btnName" type="button">Set Player Name</button>
+      </div>
+
+      <div class="notice">
+        <div class="badge" id="cooldownBadge" style="display:none;">
+          <span class="spark pink" aria-hidden="true"></span>
+          <span><strong>Cooldown</strong> — wait <span id="cooldownLeft">0</span>s</span>
+        </div>
+        <div class="badge">
+          <span class="spark" aria-hidden="true"></span>
+          <span>Bonus: <strong id="bonusLabel">x1.00</strong> (streak boosts points)</span>
+        </div>
+        <div class="spinHint" id="guaranteeHint"></div>
+      </div>
+    </section>
+
+    <section class="card wheelArea" aria-label="Wheel spinner game">
+      <div class="wheelWrap">
+        <div class="pointer" aria-hidden="true"></div>
+        <canvas id="wheel" width="900" height="900" aria-label="Spin wheel"></canvas>
+        <div class="centerGlass" aria-hidden="true"></div>
+
+        <button class="spinBtn" id="spinBtn" type="button" aria-label="Spin">
+          <svg class="heart" viewBox="0 0 200 200" aria-hidden="true">
+            <defs>
+              <linearGradient id="heartGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ff5fb4"/>
+                <stop offset="0.52" stop-color="#ffa1da"/>
+                <stop offset="1" stop-color="#b892ff"/>
+              </linearGradient>
+              <radialGradient id="heartShine" cx="30%" cy="28%" r="60%">
+                <stop offset="0" stop-color="rgba(255,255,255,.9)"/>
+                <stop offset="0.55" stop-color="rgba(255,255,255,.18)"/>
+                <stop offset="1" stop-color="rgba(255,255,255,0)"/>
+              </radialGradient>
+              <filter id="heartGlow">
+                <feGaussianBlur stdDeviation="6" result="blur"/>
+                <feColorMatrix in="blur" type="matrix"
+                  values="1 0 0 0 0
+                          0 1 0 0 0
+                          0 0 1 0 0
+                          0 0 0 0.8 0" result="glow"/>
+                <feMerge>
+                  <feMergeNode in="glow"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <path filter="url(#heartGlow)"
+              d="M100 178c-3 0-6-1-9-3C52 151 26 124 18 96 11 70 21 45 44 35c16-7 36-3 49 11l7 8 7-8c13-14 33-18 49-11 23 10 33 35 26 61-8 28-34 55-73 79-3 2-6 3-9 3z"
+              fill="url(#heartGrad)" stroke="rgba(255,255,255,.75)" stroke-width="4" />
+            <path d="M32 76c8-18 29-29 49-20" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+            <circle cx="75" cy="62" r="34" fill="url(#heartShine)" opacity=".9"/>
+          </svg>
+          <div class="spinLabel" id="spinLabel">SPIN</div>
+        </button>
+      </div>
+    </section>
+
+    <footer class="card cardPad" style="display:flex; flex-direction:column; gap:8px;">
+      <div class="hintSmall">
+        Spins are limited daily. Your points + streak are saved on this device.
+      </div>
+      <div class="hintSmall">
+        When you claim a prize, you’ll get an official claim screen — screenshot it and DM it.
+      </div>
+    </footer>
+  </div>
+
+  <!-- SHOP MODAL -->
+  <div class="modal" id="shopModal" role="dialog" aria-modal="true" aria-label="Prize Shop">
+    <div class="sheet">
+      <div class="sheetHead">
+        <h2>Prize Shop</h2>
+        <button class="xBtn" type="button" data-close="shopModal" aria-label="Close">✕</button>
+      </div>
+      <div class="sheetBody">
+        <div class="hintSmall" style="margin-bottom:12px;">
+          Spend points to generate an official claim screen.
+        </div>
+        <div class="shopList" id="shopList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS MODAL -->
+  <div class="modal" id="statsModal" role="dialog" aria-modal="true" aria-label="Lifetime Stats">
+    <div class="sheet">
+      <div class="sheetHead">
+        <h2>Lifetime Stats</h2>
+        <button class="xBtn" type="button" data-close="statsModal" aria-label="Close">✕</button>
+      </div>
+      <div class="sheetBody">
+        <div class="claimGrid">
+          <div class="kv"><div class="k">Total Spins</div><div class="v" id="s_totalSpins">0</div></div>
+          <div class="kv"><div class="k">Total Points Earned</div><div class="v" id="s_totalPoints">0</div></div>
+          <div class="kv"><div class="k">Total Claims</div><div class="v" id="s_totalClaims">0</div></div>
+          <div class="kv"><div class="k">Best Single Win</div><div class="v" id="s_bestWin">0</div></div>
+          <div class="kv"><div class="k">Today’s Spins Used</div><div class="v" id="s_todayUsed">0</div></div>
+          <div class="kv"><div class="k">Spins Remaining Today</div><div class="v" id="s_todayLeft">0</div></div>
+          <div class="kv"><div class="k">7th-Spin Guarantee</div><div class="v" id="s_guarantee">—</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAME MODAL -->
+  <div class="modal" id="nameModal" role="dialog" aria-modal="true" aria-label="Set Player Name">
+    <div class="sheet">
+      <div class="sheetHead">
+        <h2>Player Name</h2>
+        <button class="xBtn" type="button" data-close="nameModal" aria-label="Close">✕</button>
+      </div>
+      <div class="sheetBody">
+        <div class="field">
+          <label for="playerNameInput">Name used on claims</label>
+          <input id="playerNameInput" type="text" maxlength="24" placeholder="e.g., KatanaRoseFan" />
+        </div>
+        <div class="row">
+          <button class="smallBtn primary" id="saveNameBtn" type="button">Save</button>
+          <button class="smallBtn" type="button" data-close="nameModal">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLAIM MODAL -->
+  <div class="modal" id="claimModal" role="dialog" aria-modal="true" aria-label="Official Claim">
+    <div class="sheet">
+      <div class="sheetHead">
+        <h2>Official Claim</h2>
+        <button class="xBtn" type="button" data-close="claimModal" aria-label="Close">✕</button>
+      </div>
+      <div class="sheetBody">
+        <div class="claimCard">
+          <div class="claimTitle"><span class="seal" aria-hidden="true"></span> Katana's Spin to Win — Claim</div>
+          <div class="claimGrid">
+            <div class="kv"><div class="k">Player</div><div class="v" id="c_player">—</div></div>
+            <div class="kv"><div class="k">Prize</div><div class="v" id="c_prize">—</div></div>
+            <div class="kv"><div class="k">Claim ID</div><div class="v mono" id="c_id">—</div></div>
+            <div class="kv"><div class="k">Timestamp</div><div class="v mono" id="c_time">—</div></div>
+          </div>
+          <div class="divider"></div>
+          <div class="footNote">
+            Screenshot this screen and DM it to claim your prize.
+          </div>
+        </div>
+        <div class="row" style="margin-top:12px; justify-content:center;">
+          <button class="smallBtn primary" type="button" data-close="claimModal">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN PIN MODAL -->
+  <div class="modal" id="adminPinModal" role="dialog" aria-modal="true" aria-label="Admin Unlock">
+    <div class="sheet">
+      <div class="sheetHead">
+        <h2>Admin Unlock</h2>
+        <button class="xBtn" type="button" data-close="adminPinModal" aria-label="Close">✕</button>
+      </div>
+      <div class="sheetBody">
+        <div class="field">
+          <label for="adminPinInput">PIN</label>
+          <input id="adminPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••" />
+        </div>
+        <div class="row">
+          <button class="smallBtn primary" id="adminUnlockBtn" type="button">Unlock</button>
+          <button class="smallBtn" type="button" data-close="adminPinModal">Cancel</button>
+        </div>
+        <div class="hintSmall" style="margin-top:10px;">
+          Admin locks automatically when the page refreshes.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN SETTINGS MODAL -->
+  <div class="modal" id="adminModal" role="dialog" aria-modal="true" aria-label="Admin Settings">
+    <div class="sheet">
+      <div class="sheetHead">
+        <h2>Admin Settings</h2>
+        <button class="xBtn" type="button" data-close="adminModal" aria-label="Close">✕</button>
+      </div>
+      <div class="sheetBody">
+        <div class="row">
+          <div class="field">
+            <label for="adminAddPoints">Add Points</label>
+            <input id="adminAddPoints" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g., 250" />
+          </div>
+          <div class="field" style="flex:0 0 auto; min-width:140px;">
+            <label>&nbsp;</label>
+            <button class="smallBtn primary" id="btnAdminAddPoints" type="button">Apply</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="adminAddSpins">Add Spins (today)</label>
+            <input id="adminAddSpins" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g., 3" />
+          </div>
+          <div class="field" style="flex:0 0 auto; min-width:140px;">
+            <label>&nbsp;</label>
+            <button class="smallBtn primary" id="btnAdminAddSpins" type="button">Apply</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row" style="justify-content:space-between;">
+          <button class="smallBtn" id="btnAdminRefillSpins" type="button">Refill Daily Spins</button>
+          <button class="smallBtn" id="btnAdminReset" type="button">Reset Local Data</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <label for="bgUrl">Background Image (URL)</label>
+          <input id="bgUrl" type="text" placeholder="https://example.com/image.jpg" />
+        </div>
+        <div class="row">
+          <button class="smallBtn primary" id="btnSetBgUrl" type="button">Set URL</button>
+          <button class="smallBtn" id="btnClearBg" type="button">Clear</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <label for="bgUpload">Background Image (Upload)</label>
+          <input id="bgUpload" type="file" accept="image/*" />
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="row" style="justify-content:space-between;">
+          <button class="smallBtn" id="btnToggleSound" type="button">Sound: On</button>
+          <button class="smallBtn" id="btnCloseAdmin" type="button">Close</button>
+        </div>
+
+        <div class="hintSmall" style="margin-top:10px;">
+          Admin changes (points/spins/background/sound) save to localStorage.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // ----------------------------
+      // Constants
+      // ----------------------------
+      const APP_KEY = "k_spin_to_win_v1";
+      const ADMIN_PIN = "1123";
+
+      const DAILY_MAX_SPINS_DEFAULT = 7; // You can change this if desired
+      const COOLDOWN_SECONDS = 10;
+
+      // Wheel segments (points). Cute spread. You can tweak freely.
+      const SEGMENTS = [
+        40, 60, 80, 100, 120, 150, 200, 250, 300, 350, 500, 75
+      ];
+
+      const PRIZES = [
+        { name: "Photo", cost: 300, rare: false },
+        { name: "Photo Pack", cost: 700, rare: false },
+        { name: "Short Video", cost: 1400, rare: false },
+        { name: "Premium Video", cost: 2800, rare: false },
+        { name: "Custom Video", cost: 4500, rare: true },
+        { name: "Mystery Wish", cost: 12000, rare: true }
+      ];
+
+      const LOWEST_PRIZE_COST = Math.min(...PRIZES.map(p => p.cost));
+
+      // streak bonus scaling: +10% per consecutive day, capped
+      function streakMultiplier(streakDays){
+        if (!streakDays || streakDays < 1) return 1;
+        const m = 1 + 0.10 * (streakDays - 1);
+        return Math.min(2.0, m); // cap at x2.00
+      }
+
+      // ----------------------------
+      // LocalStorage state
+      // ----------------------------
+      const defaultState = () => ({
+        playerName: "Player",
+        points: 0,
+
+        // daily tracking
+        dayKey: todayKey(),
+        spinsUsedToday: 0,
+        dailyMaxSpins: DAILY_MAX_SPINS_DEFAULT,
+        dailyRefillClaimedKey: null, // dayKey when user pressed Daily Refill
+
+        // guarantee tracking
+        spinCounterForGuarantee: 0, // counts 1..7 then resets
+
+        // streak
+        lastPlayDayKey: null,
+        streakDays: 0,
+
+        // cooldown
+        cooldownUntil: 0,
+
+        // lifetime stats
+        totalSpins: 0,
+        totalPointsEarned: 0,
+        totalClaims: 0,
+        bestWin: 0,
+
+        // settings
+        soundOn: true,
+        bgImage: "" // url or dataURL
+      });
+
+      function loadState(){
+        try{
+          const raw = localStorage.getItem(APP_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          return { ...defaultState(), ...parsed };
+        }catch{
+          return defaultState();
+        }
+      }
+
+      function saveState(){
+        localStorage.setItem(APP_KEY, JSON.stringify(state));
+      }
+
+      function resetState(){
+        state = defaultState();
+        saveState();
+        applyBackground();
+        redrawWheel();
+        syncUI();
+        toast("Local data reset ✨");
+      }
+
+      function todayKey(d = new Date()){
+        // local day key (YYYY-MM-DD) stable across timezones
+        const y = d.getFullYear();
+        const m = String(d.getMonth()+1).padStart(2,"0");
+        const da = String(d.getDate()).padStart(2,"0");
+        return `${y}-${m}-${da}`;
+      }
+
+      function yesterdayKey(){
+        const d = new Date();
+        d.setDate(d.getDate()-1);
+        return todayKey(d);
+      }
+
+      // ----------------------------
+      // DOM
+      // ----------------------------
+      const el = (id) => document.getElementById(id);
+      const wheelCanvas = el("wheel");
+      const wheelCtx = wheelCanvas.getContext("2d");
+      const fxCanvas = el("fx");
+      const fxCtx = fxCanvas.getContext("2d");
+
+      const pointsEl = el("points");
+      const spinsTodayEl = el("spinsToday");
+      const streakEl = el("streak");
+      const bonusLabelEl = el("bonusLabel");
+      const spinBtn = el("spinBtn");
+      const spinLabel = el("spinLabel");
+      const cooldownBadge = el("cooldownBadge");
+      const cooldownLeft = el("cooldownLeft");
+      const guaranteeHint = el("guaranteeHint");
+
+      const btnDailyRefill = el("btnDailyRefill");
+      const btnName = el("btnName");
+      const btnShop = el("btnShop");
+      const btnStats = el("btnStats");
+
+      const shopModal = el("shopModal");
+      const statsModal = el("statsModal");
+      const nameModal = el("nameModal");
+      const claimModal = el("claimModal");
+      const adminPinModal = el("adminPinModal");
+      const adminModal = el("adminModal");
+      const toastEl = el("toast");
+
+      const playerNameInput = el("playerNameInput");
+      const saveNameBtn = el("saveNameBtn");
+
+      const shopList = el("shopList");
+
+      // stats fields
+      const s_totalSpins = el("s_totalSpins");
+      const s_totalPoints = el("s_totalPoints");
+      const s_totalClaims = el("s_totalClaims");
+      const s_bestWin = el("s_bestWin");
+      const s_todayUsed = el("s_todayUsed");
+      const s_todayLeft = el("s_todayLeft");
+      const s_guarantee = el("s_guarantee");
+
+      // claim fields
+      const c_player = el("c_player");
+      const c_prize = el("c_prize");
+      const c_id = el("c_id");
+      const c_time = el("c_time");
+
+      // admin
+      const adminHotspot = el("adminHotspot");
+      const adminPinInput = el("adminPinInput");
+      const adminUnlockBtn = el("adminUnlockBtn");
+      const adminAddPoints = el("adminAddPoints");
+      const adminAddSpins = el("adminAddSpins");
+      const btnAdminAddPoints = el("btnAdminAddPoints");
+      const btnAdminAddSpins = el("btnAdminAddSpins");
+      const btnAdminRefillSpins = el("btnAdminRefillSpins");
+      const btnAdminReset = el("btnAdminReset");
+      const bgUrl = el("bgUrl");
+      const btnSetBgUrl = el("btnSetBgUrl");
+      const btnClearBg = el("btnClearBg");
+      const bgUpload = el("bgUpload");
+      const btnToggleSound = el("btnToggleSound");
+      const btnCloseAdmin = el("btnCloseAdmin");
+
+      const bgImg = el("bgImg");
+
+      // ----------------------------
+      // Audio (iOS-friendly)
+      // ----------------------------
+      let audioCtx = null;
+      let audioEnabled = false;
+
+      function ensureAudio(){
+        if (!state.soundOn) return;
+        if (!audioCtx){
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state !== "running"){
+          audioCtx.resume().catch(()=>{});
+        }
+        audioEnabled = true;
+      }
+
+      function playTick(){
+        if (!state.soundOn || !audioEnabled || !audioCtx) return;
+        const t = audioCtx.currentTime;
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "square";
+        o.frequency.setValueAtTime(1200, t);
+        o.frequency.exponentialRampToValueAtTime(700, t + 0.02);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.12, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start(t);
+        o.stop(t + 0.04);
+      }
+
+      function playWinChime(){
+        if (!state.soundOn || !audioEnabled || !audioCtx) return;
+        const t = audioCtx.currentTime;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+        g.connect(audioCtx.destination);
+
+        const notes = [880, 1175, 1568];
+        notes.forEach((freq, i) => {
+          const o = audioCtx.createOscillator();
+          o.type = "sine";
+          o.frequency.setValueAtTime(freq, t + i*0.06);
+          o.connect(g);
+          o.start(t + i*0.06);
+          o.stop(t + i*0.06 + 0.18);
+        });
+      }
+
+      // ----------------------------
+      // Haptics
+      // ----------------------------
+      function haptic(ms){
+        try{
+          if (navigator.vibrate) navigator.vibrate(ms);
+        }catch{}
+      }
+
+      // ----------------------------
+      // Sparkle FX
+      // ----------------------------
+      let fxW=0, fxH=0;
+      const particles = [];
+      function resizeFX(){
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        fxW = Math.floor(window.innerWidth * dpr);
+        fxH = Math.floor(window.innerHeight * dpr);
+        fxCanvas.width = fxW;
+        fxCanvas.height = fxH;
+        fxCanvas.style.width = "100%";
+        fxCanvas.style.height = "100%";
+        fxCtx.setTransform(dpr,0,0,dpr,0,0);
+      }
+
+      function spawnSparkles(x, y, intensity=1){
+        const count = Math.floor(34 * intensity);
+        for (let i=0;i<count;i++){
+          particles.push({
+            x, y,
+            vx: (Math.random()*2-1) * (2.4 + Math.random()*2.8) * intensity,
+            vy: (Math.random()*2-1) * (2.8 + Math.random()*3.4) * intensity - 1.5,
+            life: 1,
+            size: 1.5 + Math.random()*3.2,
+            rot: Math.random()*Math.PI*2,
+            vr: (Math.random()*2-1)*0.16,
+            hue: Math.random() < 0.55 ? 330 : (Math.random()<0.5 ? 270 : 160)
+          });
+        }
+      }
+
+      function drawSpark(p){
+        fxCtx.save();
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate(p.rot);
+        const alpha = Math.max(0, p.life);
+        fxCtx.globalAlpha = alpha * 0.85;
+        fxCtx.fillStyle = `hsla(${p.hue}, 95%, 70%, 1)`;
+        // 4-point sparkle
+        fxCtx.beginPath();
+        const s = p.size;
+        fxCtx.moveTo(0, -s);
+        fxCtx.lineTo(s*0.45, -s*0.15);
+        fxCtx.lineTo(s, 0);
+        fxCtx.lineTo(s*0.45, s*0.15);
+        fxCtx.lineTo(0, s);
+        fxCtx.lineTo(-s*0.45, s*0.15);
+        fxCtx.lineTo(-s, 0);
+        fxCtx.lineTo(-s*0.45, -s*0.15);
+        fxCtx.closePath();
+        fxCtx.shadowColor = `hsla(${p.hue}, 95%, 70%, .75)`;
+        fxCtx.shadowBlur = 16;
+        fxCtx.fill();
+        fxCtx.restore();
+      }
+
+      function fxLoop(){
+        fxCtx.clearRect(0,0,fxCanvas.width, fxCanvas.height);
+        for (let i=particles.length-1;i>=0;i--){
+          const p = particles[i];
+          p.life -= 0.018;
+          p.vy += 0.07; // gravity
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.985;
+          p.vy *= 0.985;
+          p.rot += p.vr;
+          drawSpark(p);
+          if (p.life <= 0) particles.splice(i,1);
+        }
+        requestAnimationFrame(fxLoop);
+      }
+
+      // ----------------------------
+      // Wheel rendering + spinning
+      // ----------------------------
+      let state = loadState();
+
+      let wheelRotation = 0;      // radians
+      let spinning = false;
+
+      function segmentAngle(){
+        return (Math.PI * 2) / SEGMENTS.length;
+      }
+
+      function normalizeAngle(a){
+        const tau = Math.PI*2;
+        a = a % tau;
+        if (a < 0) a += tau;
+        return a;
+      }
+
+      function drawWheel(){
+        const ctx = wheelCtx;
+        const W = wheelCanvas.width;
+        const H = wheelCanvas.height;
+        const cx = W/2, cy = H/2;
+        const r = Math.min(W,H)*0.46;
+        ctx.clearRect(0,0,W,H);
+
+        // soft outer glow
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.beginPath();
+        ctx.arc(0,0,r*1.08,0,Math.PI*2);
+        ctx.fillStyle = "rgba(255,255,255,0.16)";
+        ctx.shadowColor = "rgba(255,95,180,0.22)";
+        ctx.shadowBlur = 28;
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(wheelRotation);
+
+        const ang = segmentAngle();
+
+        // segments
+        for (let i=0;i<SEGMENTS.length;i++){
+          const a0 = i*ang;
+          const a1 = a0 + ang;
+
+          const isEven = i%2===0;
+          const base = isEven ? "rgba(255,95,180,0.22)" : "rgba(184,146,255,0.22)";
+          const base2 = isEven ? "rgba(255,255,255,0.72)" : "rgba(255,255,255,0.62)";
+
+          // wedge
+          ctx.beginPath();
+          ctx.moveTo(0,0);
+          ctx.arc(0,0,r,a0,a1);
+          ctx.closePath();
+
+          const grad = ctx.createRadialGradient(0,0,r*0.05, 0,0,r);
+          grad.addColorStop(0, base2);
+          grad.addColorStop(0.6, "rgba(255,255,255,0.35)");
+          grad.addColorStop(1, base);
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          // wedge border
+          ctx.strokeStyle = "rgba(255,255,255,0.55)";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // text
+          const mid = (a0+a1)/2;
+          ctx.save();
+          ctx.rotate(mid);
+          ctx.translate(r*0.70, 0);
+          ctx.rotate(Math.PI/2);
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = "900 46px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial";
+          ctx.fillStyle = "rgba(42,27,42,0.86)";
+          ctx.shadowColor = "rgba(255,255,255,0.65)";
+          ctx.shadowBlur = 10;
+          ctx.fillText(`${SEGMENTS[i]}`, 0, 0);
+          ctx.shadowBlur = 0;
+          ctx.font = "900 26px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial";
+          ctx.fillStyle = "rgba(42,27,42,0.65)";
+          ctx.fillText("pts", 0, 38);
+          ctx.restore();
+
+          // tiny sparkle dots
+          if (Math.random() < 0.22){
+            ctx.save();
+            ctx.rotate(mid);
+            ctx.fillStyle = "rgba(255,255,255,0.6)";
+            ctx.beginPath();
+            ctx.arc(r*0.35, -10, 6, 0, Math.PI*2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // center ring
+        ctx.beginPath();
+        ctx.arc(0,0,r*0.18,0,Math.PI*2);
+        ctx.fillStyle = "rgba(255,255,255,0.55)";
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "rgba(255,255,255,0.72)";
+        ctx.stroke();
+
+        ctx.restore();
+
+        // highlight around top pointer lane
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.beginPath();
+        ctx.arc(0,0,r*1.0, -Math.PI/2-0.16, -Math.PI/2+0.16);
+        ctx.strokeStyle = "rgba(255,255,255,0.45)";
+        ctx.lineWidth = 10;
+        ctx.lineCap = "round";
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function redrawWheel(){
+        drawWheel();
+      }
+
+      function currentSegmentIndex(rotation){
+        // pointer at top (-PI/2). We want which segment aligns under pointer
+        const ang = segmentAngle();
+        const pointerAngle = -Math.PI/2;
+        const local = normalizeAngle(pointerAngle - rotation);
+        let idx = Math.floor(local / ang);
+        idx = (idx % SEGMENTS.length + SEGMENTS.length) % SEGMENTS.length;
+        return idx;
+      }
+
+      function easeOutCubic(t){
+        return 1 - Math.pow(1-t, 3);
+      }
+
+      function spin(){
+        ensureAudio();
+        if (spinning) return;
+
+        // daily rollover + streak check
+        handleDayRolloverIfNeeded(true);
+
+        const now = Date.now();
+        if (now < state.cooldownUntil){
+          toast("Cooldown — wait a moment 💗");
+          return;
+        }
+
+        const remaining = spinsRemainingToday();
+        if (remaining <= 0){
+          toast("No spins left today. Tap Daily Refill (once per day) ✨");
+          return;
+        }
+
+        spinning = true;
+        spinBtn.disabled = true;
+        spinLabel.textContent = "SPINNING…";
+
+        // Update counters immediately (consumes a spin)
+        state.spinsUsedToday += 1;
+        state.totalSpins += 1;
+        state.spinCounterForGuarantee = (state.spinCounterForGuarantee % 7) + 1;
+
+        // cooldown
+        state.cooldownUntil = Date.now() + COOLDOWN_SECONDS * 1000;
+
+        // pick outcome (random)
+        const idx = Math.floor(Math.random() * SEGMENTS.length);
+        const basePts = SEGMENTS[idx];
+
+        // Determine target rotation to land on idx
+        // We rotate the wheel so that segment idx lands under pointer at -PI/2.
+        const ang = segmentAngle();
+        const pointerAngle = -Math.PI/2;
+        const segmentMid = idx*ang + ang/2;
+        const desiredRotation = pointerAngle - segmentMid; // rotation that aligns chosen segment to pointer
+        // Add multiple full rotations for drama
+        const extraSpins = 6 + Math.floor(Math.random()*4); // 6..9 turns
+        const startRot = wheelRotation;
+        // Normalize so we travel forward positively
+        const endRot = startRot + extraSpins*(Math.PI*2) + normalizeDelta(desiredRotation - startRot);
+
+        // tick tracking
+        const totalSeg = SEGMENTS.length;
+        let lastTickSlot = getTickSlot(startRot);
+
+        const duration = 2400 + Math.random()*600; // ms
+        const startTime = performance.now();
+
+        function frame(t){
+          const p = Math.min(1, (t - startTime) / duration);
+          const eased = easeOutCubic(p);
+          wheelRotation = startRot + (endRot - startRot) * eased;
+
+          // tick when crossing boundaries
+          const slot = getTickSlot(wheelRotation);
+          if (slot !== lastTickSlot){
+            lastTickSlot = slot;
+            playTick();
+            if (state.soundOn) haptic(8);
+          }
+
+          drawWheel();
+
+          if (p < 1){
+            requestAnimationFrame(frame);
+          }else{
+            // settle
+            wheelRotation = endRot;
+            drawWheel();
+            spinning = false;
+
+            // compute award with streak multiplier
+            const mult = streakMultiplier(state.streakDays);
+            let award = Math.round(basePts * mult);
+
+            // 7th-spin guarantee: ensure total points >= lowest prize cost after this spin
+            if (state.spinCounterForGuarantee === 7){
+              const needed = Math.max(0, LOWEST_PRIZE_COST - state.points);
+              award = Math.max(award, needed);
+            }
+
+            // apply award
+            state.points += award;
+            state.totalPointsEarned += award;
+            state.bestWin = Math.max(state.bestWin, award);
+
+            // win effects
+            const rect = spinBtn.getBoundingClientRect();
+            const cx = rect.left + rect.width/2;
+            const cy = rect.top + rect.height/2;
+            spawnSparkles(cx, cy, Math.min(1.6, 0.9 + award/1200));
+            playWinChime();
+            haptic(18);
+
+            toast(`+${award} pts ✨`);
+            saveState();
+            syncUI();
+
+            spinBtn.disabled = false;
+            spinLabel.textContent = "SPIN";
+          }
+        }
+
+        saveState();
+        syncUI();
+        requestAnimationFrame(frame);
+      }
+
+      function normalizeDelta(delta){
+        // make delta positive in [0, 2pi)
+        const tau = Math.PI*2;
+        delta = delta % tau;
+        if (delta < 0) delta += tau;
+        return delta;
+      }
+
+      function getTickSlot(rotation){
+        // Slot changes each segment boundary under pointer.
+        // Use pointer-relative angle to map boundaries.
+        const ang = segmentAngle();
+        const pointerAngle = -Math.PI/2;
+        const local = normalizeAngle(pointerAngle - rotation);
+        return Math.floor(local / ang);
+      }
+
+      // ----------------------------
+      // Daily spins + streak logic
+      // ----------------------------
+      function spinsRemainingToday(){
+        return Math.max(0, state.dailyMaxSpins - state.spinsUsedToday);
+      }
+
+      function handleDayRolloverIfNeeded(userInitiated = false){
+        const tk = todayKey();
+        if (state.dayKey !== tk){
+          // New day: reset spins
+          state.dayKey = tk;
+          state.spinsUsedToday = 0;
+          state.dailyRefillClaimedKey = null;
+
+          // streak logic: consecutive days
+          const last = state.lastPlayDayKey;
+          if (last === yesterdayKey()){
+            state.streakDays = Math.min(999, (state.streakDays || 0) + 1);
+          } else {
+            state.streakDays = 1; // starting a new streak
+          }
+        }
+
+        // If user is playing or opening, update "lastPlayDayKey" when they interact meaningfully
+        if (userInitiated){
+          state.lastPlayDayKey = todayKey();
+        }
+      }
+
+      function dailyRefill(){
+        ensureAudio();
+        handleDayRolloverIfNeeded(true);
+
+        const tk = todayKey();
+        if (state.dailyRefillClaimedKey === tk){
+          toast("Daily refill already used today 💗");
+          return;
+        }
+
+        // Refill spins to max
+        state.spinsUsedToday = 0;
+        state.dailyRefillClaimedKey = tk;
+        saveState();
+        syncUI();
+        toast("Daily spins refilled ✨");
+        haptic(20);
+      }
+
+      // ----------------------------
+      // Shop + claims
+      // ----------------------------
+      function makeClaimId(){
+        // compact, unique-ish, local-only (not a guarantee, but good enough)
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let out = "KSW-";
+        for (let i=0;i<3;i++){
+          out += chars[Math.floor(Math.random()*chars.length)];
+        }
+        out += "-";
+        const n = Date.now().toString(36).toUpperCase();
+        out += n.slice(-6).padStart(6,"0");
+        out += "-";
+        for (let i=0;i<3;i++){
+          out += chars[Math.floor(Math.random()*chars.length)];
+        }
+        return out;
+      }
+
+      function openClaim(prizeName){
+        const ts = new Date();
+        c_player.textContent = state.playerName || "Player";
+        c_prize.textContent = prizeName;
+        c_id.textContent = makeClaimId();
+        c_time.textContent = ts.toLocaleString();
+        openModal("claimModal");
+      }
+
+      function claimPrize(prize){
+        ensureAudio();
+        handleDayRolloverIfNeeded(true);
+
+        if (!state.playerName || !state.playerName.trim()){
+          toast("Set your player name first ✨");
+          openModal("nameModal");
+          return;
+        }
+
+        if (state.points < prize.cost){
+          toast("Not enough points yet 💗");
+          return;
+        }
+
+        state.points -= prize.cost;
+        state.totalClaims += 1;
+        saveState();
+        syncUI();
+
+        // sparkle pop for claiming
+        const rect = btnShop.getBoundingClientRect();
+        spawnSparkles(rect.left + rect.width/2, rect.top + rect.height/2, prize.rare ? 1.8 : 1.2);
+        playWinChime();
+        haptic(22);
+
+        openClaim(prize.name);
+        toast("Claim created ✨ Screenshot it!");
+      }
+
+      function renderShop(){
+        shopList.innerHTML = "";
+        PRIZES.forEach((p) => {
+          const item = document.createElement("div");
+          item.className = "shopItem";
+
+          const left = document.createElement("div");
+          left.className = "left";
+          const name = document.createElement("div");
+          name.className = "name";
+          name.textContent = p.name;
+          const cost = document.createElement("div");
+          cost.className = "cost";
+          cost.textContent = `${p.cost.toLocaleString()} pts`;
+          left.appendChild(name);
+          left.appendChild(cost);
+
+          const right = document.createElement("div");
+          right.className = "right";
+
+          if (p.rare){
+            const tag = document.createElement("div");
+            tag.className = "tagRare";
+            tag.textContent = "RARE";
+            right.appendChild(tag);
+          }
+
+          const btn = document.createElement("button");
+          btn.className = "smallBtn primary";
+          btn.type = "button";
+          btn.textContent = "Claim";
+          btn.disabled = state.points < p.cost;
+          btn.addEventListener("click", () => claimPrize(p));
+
+          right.appendChild(btn);
+
+          item.appendChild(left);
+          item.appendChild(right);
+          shopList.appendChild(item);
+        });
+      }
+
+      // ----------------------------
+      // Admin (hidden)
+      // ----------------------------
+      let adminUnlocked = false; // auto-locks on refresh by design
+
+      function openAdminPin(){
+        adminPinInput.value = "";
+        openModal("adminPinModal");
+        setTimeout(() => adminPinInput.focus(), 150);
+      }
+
+      function unlockAdmin(){
+        ensureAudio();
+        const pin = (adminPinInput.value || "").trim();
+        if (pin === ADMIN_PIN){
+          adminUnlocked = true;
+          closeModal("adminPinModal");
+          openAdminSettings();
+          toast("Admin unlocked");
+          haptic(18);
+        }else{
+          toast("Incorrect PIN");
+          haptic(35);
+        }
+      }
+
+      function openAdminSettings(){
+        if (!adminUnlocked) return;
+        btnToggleSound.textContent = `Sound: ${state.soundOn ? "On" : "Off"}`;
+        bgUrl.value = "";
+        openModal("adminModal");
+      }
+
+      function adminAddPointsApply(){
+        if (!adminUnlocked) return;
+        const v = Math.max(0, Math.floor(Number(adminAddPoints.value || 0)));
+        if (!v){ toast("Enter a number"); return; }
+        state.points += v;
+        saveState();
+        syncUI();
+        adminAddPoints.value = "";
+        toast(`Added ${v} points`);
+      }
+
+      function adminAddSpinsApply(){
+        if (!adminUnlocked) return;
+        handleDayRolloverIfNeeded(true);
+        const v = Math.max(0, Math.floor(Number(adminAddSpins.value || 0)));
+        if (!v){ toast("Enter a number"); return; }
+        // "Add spins today" = reduce used count by v, not below 0
+        state.spinsUsedToday = Math.max(0, state.spinsUsedToday - v);
+        saveState();
+        syncUI();
+        adminAddSpins.value = "";
+        toast(`Added ${v} spins`);
+      }
+
+      function adminRefillSpins(){
+        if (!adminUnlocked) return;
+        handleDayRolloverIfNeeded(true);
+        state.spinsUsedToday = 0;
+        saveState();
+        syncUI();
+        toast("Daily spins refilled");
+      }
+
+      function adminReset(){
+        if (!adminUnlocked) return;
+        resetState();
+        closeModal("adminModal");
+      }
+
+      function adminSetBgUrl(){
+        if (!adminUnlocked) return;
+        const url = (bgUrl.value || "").trim();
+        if (!url){
+          toast("Paste an image URL");
+          return;
+        }
+        state.bgImage = url;
+        saveState();
+        applyBackground();
+        toast("Background updated");
+      }
+
+      function adminClearBg(){
+        if (!adminUnlocked) return;
+        state.bgImage = "";
+        saveState();
+        applyBackground();
+        toast("Background cleared");
+      }
+
+      function handleBgUpload(file){
+        if (!adminUnlocked) return;
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.bgImage = String(reader.result || "");
+          saveState();
+          applyBackground();
+          toast("Background uploaded");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function toggleSound(){
+        if (!adminUnlocked) return;
+        state.soundOn = !state.soundOn;
+        saveState();
+        btnToggleSound.textContent = `Sound: ${state.soundOn ? "On" : "Off"}`;
+        toast(state.soundOn ? "Sound on" : "Sound off");
+        if (state.soundOn) ensureAudio();
+      }
+
+      // ----------------------------
+      // Background
+      // ----------------------------
+      function applyBackground(){
+        const bg = (state.bgImage || "").trim();
+        if (!bg){
+          bgImg.style.backgroundImage = "";
+          return;
+        }
+        bgImg.style.backgroundImage = `url("${bg.replaceAll('"','%22')}")`;
+      }
+
+      // ----------------------------
+      // UI Sync
+      // ----------------------------
+      function syncUI(){
+        // ensure daily rollover on display without bumping streak
+        handleDayRolloverIfNeeded(false);
+
+        pointsEl.textContent = state.points.toLocaleString();
+        spinsTodayEl.textContent = String(state.spinsUsedToday);
+        streakEl.textContent = String(state.streakDays || 0);
+
+        const mult = streakMultiplier(state.streakDays);
+        bonusLabelEl.textContent = `x${mult.toFixed(2)}`;
+
+        // guarantee messaging
+        const n = state.spinCounterForGuarantee || 0;
+        const next = (n % 7) + 1;
+        const remainingToGuarantee = 7 - n;
+        if (n === 0){
+          guaranteeHint.textContent = `7th-spin guarantee: your 7th spin ensures you can afford the lowest prize (${LOWEST_PRIZE_COST.toLocaleString()} pts).`;
+        } else if (n < 7){
+          guaranteeHint.textContent = `7th-spin guarantee in ${remainingToGuarantee} spin${remainingToGuarantee===1?"":"s"} — it will ensure you can afford the lowest prize.`;
+        } else {
+          guaranteeHint.textContent = `7th-spin guarantee ready — next spin count restarts.`;
+        }
+
+        // daily refill button state
+        const tk = todayKey();
+        const claimed = (state.dailyRefillClaimedKey === tk);
+        btnDailyRefill.disabled = claimed;
+        btnDailyRefill.textContent = claimed ? "Daily Refill (used)" : "Daily Refill";
+
+        // cooldown UI
+        updateCooldownUI();
+
+        // shop buttons
+        renderShop();
+
+        // stats
+        s_totalSpins.textContent = state.totalSpins.toLocaleString();
+        s_totalPoints.textContent = state.totalPointsEarned.toLocaleString();
+        s_totalClaims.textContent = state.totalClaims.toLocaleString();
+        s_bestWin.textContent = state.bestWin.toLocaleString();
+        s_todayUsed.textContent = state.spinsUsedToday.toLocaleString();
+        s_todayLeft.textContent = spinsRemainingToday().toLocaleString();
+        s_guarantee.textContent = (state.spinCounterForGuarantee === 7)
+          ? "Active (this spin)"
+          : `${state.spinCounterForGuarantee || 0}/7`;
+
+        // spin button enabled/disabled
+        const now = Date.now();
+        const canSpin = !spinning && spinsRemainingToday() > 0 && now >= state.cooldownUntil;
+        spinBtn.disabled = !canSpin;
+      }
+
+      function updateCooldownUI(){
+        const now = Date.now();
+        const leftMs = Math.max(0, state.cooldownUntil - now);
+        const left = Math.ceil(leftMs / 1000);
+
+        if (left > 0){
+          cooldownBadge.style.display = "inline-flex";
+          cooldownLeft.textContent = String(left);
+        } else {
+          cooldownBadge.style.display = "none";
+        }
+      }
+
+      // ----------------------------
+      // Modals
+      // ----------------------------
+      function openModal(id){
+        const m = el(id);
+        if (!m) return;
+        m.classList.add("show");
+        // accessibility: prevent background scroll
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeModal(id){
+        const m = el(id);
+        if (!m) return;
+        m.classList.remove("show");
+        // restore scroll if no modals open
+        const anyOpen = document.querySelector(".modal.show");
+        if (!anyOpen) document.body.style.overflow = "";
+      }
+
+      // click outside sheet closes modal
+      document.querySelectorAll(".modal").forEach(m => {
+        m.addEventListener("click", (e) => {
+          if (e.target === m){
+            closeModal(m.id);
+          }
+        });
+      });
+      // close buttons
+      document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close")));
+      });
+
+      // ----------------------------
+      // Toast
+      // ----------------------------
+      let toastTimer = null;
+      function toast(msg){
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+      }
+
+      // ----------------------------
+      // Name
+      // ----------------------------
+      function openName(){
+        playerNameInput.value = state.playerName || "Player";
+        openModal("nameModal");
+        setTimeout(() => playerNameInput.select(), 120);
+      }
+
+      function saveName(){
+        const v = (playerNameInput.value || "").trim().slice(0,24);
+        state.playerName = v || "Player";
+        saveState();
+        syncUI();
+        closeModal("nameModal");
+        toast("Name saved 💗");
+      }
+
+      // ----------------------------
+      // Input gestures (enable audio on first tap)
+      // ----------------------------
+      function attachAudioPriming(){
+        const prime = () => {
+          ensureAudio();
+          window.removeEventListener("pointerdown", prime);
+          window.removeEventListener("touchstart", prime);
+        };
+        window.addEventListener("pointerdown", prime, { once: true });
+        window.addEventListener("touchstart", prime, { once: true, passive: true });
+      }
+
+      // ----------------------------
+      // Event wiring
+      // ----------------------------
+      spinBtn.addEventListener("click", spin);
+      btnDailyRefill.addEventListener("click", dailyRefill);
+      btnShop.addEventListener("click", () => { renderShop(); openModal("shopModal"); });
+      btnStats.addEventListener("click", () => { syncUI(); openModal("statsModal"); });
+      btnName.addEventListener("click", openName);
+      saveNameBtn.addEventListener("click", saveName);
+
+      adminHotspot.addEventListener("click", openAdminPin);
+      adminUnlockBtn.addEventListener("click", unlockAdmin);
+      adminPinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") unlockAdmin(); });
+
+      btnAdminAddPoints.addEventListener("click", adminAddPointsApply);
+      btnAdminAddSpins.addEventListener("click", adminAddSpinsApply);
+      btnAdminRefillSpins.addEventListener("click", adminRefillSpins);
+      btnAdminReset.addEventListener("click", adminReset);
+      btnSetBgUrl.addEventListener("click", adminSetBgUrl);
+      btnClearBg.addEventListener("click", adminClearBg);
+      bgUpload.addEventListener("change", (e) => handleBgUpload(e.target.files && e.target.files[0]));
+      btnToggleSound.addEventListener("click", toggleSound);
+      btnCloseAdmin.addEventListener("click", () => closeModal("adminModal"));
+
+      // close all modals on Escape
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape"){
+          document.querySelectorAll(".modal.show").forEach(m => closeModal(m.id));
+        }
+      });
+
+      // ----------------------------
+      // Loop timers
+      // ----------------------------
+      function uiLoop(){
+        updateCooldownUI();
+        // keep spin button state accurate while cooldown runs
+        const now = Date.now();
+        const canSpin = !spinning && spinsRemainingToday() > 0 && now >= state.cooldownUntil;
+        spinBtn.disabled = !canSpin;
+        requestAnimationFrame(uiLoop);
+      }
+
+      // ----------------------------
+      // Init
+      // ----------------------------
+      function init(){
+        // ensure day rollover on load (doesn't count as play)
+        handleDayRolloverIfNeeded(false);
+
+        // If user has never played, streak starts at 0 (we keep it 0 until first spin/refill/name change)
+        if (!state.lastPlayDayKey) state.streakDays = 0;
+
+        // Admin auto-locks on refresh by design:
+        adminUnlocked = false;
+
+        applyBackground();
+
+        // initial wheel rotation random-ish
+        wheelRotation = Math.random() * Math.PI*2;
+        drawWheel();
+
+        renderShop();
+        syncUI();
+
+        // FX canvas
+        resizeFX();
+        window.addEventListener("resize", resizeFX);
+        fxLoop();
+
+        attachAudioPriming();
+
+        // subtle hint in stats about guarantee is handled in UI
+        requestAnimationFrame(uiLoop);
+      }
+
+      init();
+
+    })();
+  </script>
+</body>
+</html>
